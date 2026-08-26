@@ -1,7 +1,9 @@
-def test_open_stellar_burgers(driver):
-    driver.get("https://stellarburgers.education-services.ru/")
+from urls import BASE_URL
 
-    assert (
-        driver.current_url
-        == "https://stellarburgers.education-services.ru/"
-    )
+
+class TestBrowser:
+
+    def test_open_stellar_burgers(self, driver):
+        driver.get(BASE_URL)
+
+        assert driver.current_url == BASE_URL

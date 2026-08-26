@@ -1,6 +1,7 @@
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+from data import TEST_EMAIL, TEST_PASSWORD
 from locators import (
     LOGIN_FROM_MAIN_BUTTON,
     PERSONAL_ACCOUNT_BUTTON,
@@ -11,10 +12,7 @@ from locators import (
     PASSWORD_INPUT,
     LOGIN_BUTTON
 )
-
-
-TEST_EMAIL = "ekaterina_ialovega_50_111@yandex.ru"
-TEST_PASSWORD = "123456qwe"
+from urls import BASE_URL, LOGIN_URL, REGISTER_URL
 
 
 def login(driver):
@@ -35,79 +33,60 @@ def login(driver):
     ).click()
 
     WebDriverWait(driver, 10).until(
-        EC.url_to_be(
-            "https://stellarburgers.education-services.ru/"
+        EC.url_to_be(BASE_URL)
+    )
+
+
+class TestLogin:
+
+    def test_login_from_main(self, driver):
+        driver.get(BASE_URL)
+
+        driver.find_element(
+            *LOGIN_FROM_MAIN_BUTTON
+        ).click()
+
+        login(driver)
+
+        assert driver.current_url == BASE_URL
+
+    def test_login_from_personal_account(self, driver):
+        driver.get(BASE_URL)
+
+        driver.find_element(
+            *PERSONAL_ACCOUNT_BUTTON
+        ).click()
+
+        login(driver)
+
+        assert driver.current_url == BASE_URL
+
+    def test_login_from_register(self, driver):
+        driver.get(REGISTER_URL)
+
+        driver.find_element(
+            *LOGIN_FROM_REGISTER_LINK
+        ).click()
+
+        login(driver)
+
+        assert driver.current_url == BASE_URL
+
+    def test_login_from_forgot_password(self, driver):
+        driver.get(LOGIN_URL)
+
+        driver.find_element(
+            *FORGOT_PASSWORD_LINK
+        ).click()
+
+        WebDriverWait(driver, 10).until(
+            EC.url_contains("/forgot-password")
         )
-    )
 
+        driver.find_element(
+            *LOGIN_FROM_FORGOT_PASSWORD_LINK
+        ).click()
 
-def test_login_from_main(driver):
-    driver.get(
-        "https://stellarburgers.education-services.ru/"
-    )
+        login(driver)
 
-    driver.find_element(
-        *LOGIN_FROM_MAIN_BUTTON
-    ).click()
-
-    login(driver)
-
-    assert driver.current_url == (
-        "https://stellarburgers.education-services.ru/"
-    )
-
-
-def test_login_from_personal_account(driver):
-    driver.get(
-        "https://stellarburgers.education-services.ru/"
-    )
-
-    driver.find_element(
-        *PERSONAL_ACCOUNT_BUTTON
-    ).click()
-
-    login(driver)
-
-    assert driver.current_url == (
-        "https://stellarburgers.education-services.ru/"
-    )
-
-
-def test_login_from_register(driver):
-    driver.get(
-        "https://stellarburgers.education-services.ru/register"
-    )
-
-    driver.find_element(
-        *LOGIN_FROM_REGISTER_LINK
-    ).click()
-
-    login(driver)
-
-    assert driver.current_url == (
-        "https://stellarburgers.education-services.ru/"
-    )
-
-
-def test_login_from_forgot_password(driver):
-    driver.get(
-        "https://stellarburgers.education-services.ru/login"
-    )
-
-    driver.find_element(
-        *FORGOT_PASSWORD_LINK
-    ).click()
-
-    WebDriverWait(driver, 10).until(
-        EC.url_contains("/forgot-password")
-    )
-
-    driver.find_element(
-        *LOGIN_FROM_FORGOT_PASSWORD_LINK
-    ).click()
-
-    login(driver)
-
-    assert driver.current_url == (
-        "https://stellarburgers.education-services.ru/"
-    )
+        assert driver.current_url == BASE_URL
